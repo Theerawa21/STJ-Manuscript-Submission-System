@@ -49,6 +49,8 @@ for (const behavior of ['authorRoleChange(this)','fillStudentName(this)',"sessio
 if (systemHtml.includes('ชื่อ–นามสกุลภาษาอังกฤษ*') || systemHtml.includes('ครูที่ปรึกษา*')) throw new Error('Unnecessary author fields remain visible');
 if (!loginHtml.includes("sessionStorage.setItem('stjAuthorUsername'")) throw new Error('Login must remember student ID for author lookup');
 console.log('PASS student and teacher author form');
+if (!systemHtml.includes("if(!expected&&entered)") || !systemHtml.includes("sessionStorage.setItem('stjAuthorUsername',entered)")) throw new Error('Existing student sessions must bind the entered student ID');
+console.log('PASS existing-session student name lookup');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
