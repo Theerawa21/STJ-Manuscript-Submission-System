@@ -36,7 +36,7 @@ console.log('PASS signed-in account dashboard routing');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
-if (!entryHtml.includes("sessionStorage.getItem('stjAuthorToken')?'student.html':'login.html'")) throw new Error('Root page must route signed-in students to dashboard and others to login');
-if (!entryHtml.includes('location.replace(destination)')) throw new Error('Root page must replace itself with the sign-in destination');
+if (!entryHtml.includes("stjApi('authorLogin'") || !entryHtml.includes('เข้าสู่ระบบ')) throw new Error('Root page must contain the full sign-in experience');
+if (entryHtml.includes('location.replace(destination)')) throw new Error('Root page must not be a redirect-only page');
 if (!fs.existsSync('journal.html')) throw new Error('Public journal information page must remain available separately');
-console.log('PASS root sign-in routing');
+console.log('PASS sign-in homepage');
