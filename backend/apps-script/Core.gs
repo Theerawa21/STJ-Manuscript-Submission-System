@@ -25,6 +25,7 @@ function validateSubmissionData_(data) {
   });
   if (String(data.under_consideration_elsewhere) === 'true') throw userError_('ไม่สามารถส่งบทความที่อยู่ระหว่างการพิจารณาของวารสารอื่น');
   ['certify_correct','certify_exclusive','consent_review','accept_ethics'].forEach(function (key) { if (data[key] !== true && data[key] !== 'true' && data[key] !== 'on') throw userError_('กรุณายอมรับคำรับรองทั้งหมด'); });
+  ['ai_ethics_participation','ai_ethics_accuracy','ai_ethics_privacy','ai_ethics_intellectual_property','ai_ethics_fairness','ai_ethics_consent'].forEach(function (key) { if (data[key] !== true && data[key] !== 'true' && data[key] !== 'on') throw userError_('กรุณาอ่านและยืนยันจริยธรรมการวิจัยและการใช้ Generative AI ให้ครบทุกข้อ'); });
   return authors;
 }
 
