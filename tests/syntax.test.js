@@ -39,6 +39,8 @@ console.log('PASS submission step headings');
 if (!systemHtml.includes("x.hidden=!current") || !systemHtml.includes("aria-hidden',current?'false':'true'")) throw new Error('Submission wizard must expose exactly one current page');
 for (let step = 2; step <= 7; step++) if (!systemHtml.includes(`data-step="${step}" hidden aria-hidden="true"`)) throw new Error(`Submission page ${step} must start hidden`);
 console.log('PASS one-page-at-a-time submission wizard');
+for (const marker of ['togglePreviewMode()','ดูตัวอย่างโดยไม่ต้องกรอก','!previewMode&&!valid()','โหมดดูตัวอย่างไม่สามารถส่งบทความได้']) if (!systemHtml.includes(marker)) throw new Error(`Submission preview mode missing ${marker}`);
+console.log('PASS no-input submission preview mode');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
