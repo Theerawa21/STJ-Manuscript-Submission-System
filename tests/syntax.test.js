@@ -17,4 +17,5 @@ const loginScripts = [...loginHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].ma
 if (!loginScripts.length) throw new Error('No login inline script found');
 loginScripts.forEach((source, index) => new vm.Script(source, { filename: `login-inline-${index}.js` }));
 if (!loginHtml.includes("stjApi('authorLogin'") || !loginHtml.includes("sessionStorage.setItem('stjAuthorToken'")) throw new Error('Login page is not wired to the author session');
+for (const marker of ['@media(max-width:920px)', '@media(max-width:599px)', '(orientation:landscape)', '100dvh', 'min-height:44px']) if (!loginHtml.includes(marker)) throw new Error(`Login responsive contract missing ${marker}`);
 console.log('PASS syntax and contract login.html');
