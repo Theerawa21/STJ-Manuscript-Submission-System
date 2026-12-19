@@ -45,7 +45,7 @@ console.log('PASS no-input submission preview mode');
 if (!systemHtml.includes('name="word_file"') || !systemHtml.includes('name="pdf_file"')) throw new Error('Required Word and PDF inputs are missing');
 for (const removed of ['certificate_file','ai_disclosure_file','ethics_file']) if (systemHtml.includes(`name="${removed}"`)) throw new Error(`Extra attachment input must be removed: ${removed}`);
 console.log('PASS Word and PDF only attachments');
-for (const visible of ['สถานะ*','รหัสประจำตัวนักเรียน*','ชื่อ–นามสกุลนักเรียน','ชั้น*','คำนำหน้าชื่อ*','ชื่อ*','นามสกุล*']) if (!systemHtml.includes(visible)) throw new Error(`Role-based author form missing ${visible}`);
+for (const visible of ['สถานะ*','รหัสประจำตัวนักเรียน*','ชื่อ–นามสกุลนักเรียน','ชั้น','คำนำหน้าชื่อ*','ชื่อ*','นามสกุล*']) if (!systemHtml.includes(visible)) throw new Error(`Role-based author form missing ${visible}`);
 for (const behavior of ['authorRoleChange(this)','fillStudentName(this)',"sessionStorage.getItem('stjAuthorUsername')","รหัสนักเรียนต้องตรงกับบัญชีที่เข้าสู่ระบบ"]) if (!systemHtml.includes(behavior)) throw new Error(`Author role behavior missing ${behavior}`);
 if (systemHtml.includes('ชื่อ–นามสกุลภาษาอังกฤษ*') || systemHtml.includes('ครูที่ปรึกษา*')) throw new Error('Unnecessary author fields remain visible');
 if (!loginHtml.includes("sessionStorage.setItem('stjAuthorUsername'")) throw new Error('Login must remember student ID for author lookup');
@@ -54,6 +54,9 @@ if (!systemHtml.includes("stjApi('lookupStudent'") || !systemHtml.includes('sche
 const accountsGs = fs.readFileSync('backend/apps-script/AuthorAccounts.gs', 'utf8');
 if (!accountsGs.includes('function lookupStudent(data)') || !accountsGs.includes('requireAuthor_(data&&data.token)')) throw new Error('Secure student lookup backend is missing');
 console.log('PASS authenticated student directory lookup');
+if (!systemHtml.includes("grade.value=found.gradeLevel||''") || systemHtml.includes('อีเมล*<input data-field="email"') || systemHtml.includes('โทรศัพท์*<input data-field="phone"')) throw new Error('Student name and class auto-fill with reduced contact fields is incomplete');
+if (!accountsGs.includes('gradeLevel:match?match[1]')) throw new Error('Student lookup must return the stored class');
+console.log('PASS student class auto-fill without email and phone');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
