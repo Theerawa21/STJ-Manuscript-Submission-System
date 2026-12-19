@@ -20,8 +20,7 @@ function validateSubmissionData_(data) {
   if (!Array.isArray(authors) || !authors.length) throw userError_('กรุณากรอกข้อมูลผู้เขียนหลัก');
   authors.forEach(function (author, index) {
     if (!clean_(author.name_th) || !clean_(author.name_en) || STJ_ROLES_.indexOf(clean_(author.role)) < 0) throw userError_('ข้อมูลผู้เขียนลำดับที่ ' + (index + 1) + ' ไม่ครบ');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail_(author.email))) throw userError_('อีเมลผู้เขียนลำดับที่ ' + (index + 1) + ' ไม่ถูกต้อง');
-    if (!clean_(author.phone)) throw userError_('กรุณากรอกโทรศัพท์ผู้เขียนลำดับที่ ' + (index + 1));
+    if (clean_(author.email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail_(author.email))) throw userError_('อีเมลผู้เขียนลำดับที่ ' + (index + 1) + ' ไม่ถูกต้อง');
     if (author.role === 'STUDENT' && (!clean_(author.grade_level) || !clean_(author.advisor_name))) throw userError_('กรุณากรอกชั้นเรียนและครูที่ปรึกษาของนักเรียน');
   });
   if (String(data.under_consideration_elsewhere) === 'true') throw userError_('ไม่สามารถส่งบทความที่อยู่ระหว่างการพิจารณาของวารสารอื่น');
