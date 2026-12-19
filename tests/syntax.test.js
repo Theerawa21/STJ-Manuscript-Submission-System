@@ -33,3 +33,10 @@ if (!systemHtml.includes("authorToken&&location.hash==='#account'")) throw new E
 if (!systemHtml.includes("home.href='student.html'") || !systemHtml.includes("home.textContent='หน้าหลักนักเรียน'")) throw new Error('Signed-in home link must stay inside student dashboard');
 if (!studentHtml.includes('href="student.html">หน้าหลักนักเรียน')) throw new Error('Student dashboard home link must remain internal');
 console.log('PASS signed-in account dashboard routing');
+
+
+const entryHtml = fs.readFileSync('index.html', 'utf8');
+if (!entryHtml.includes("sessionStorage.getItem('stjAuthorToken')?'student.html':'login.html'")) throw new Error('Root page must route signed-in students to dashboard and others to login');
+if (!entryHtml.includes('location.replace(destination)')) throw new Error('Root page must replace itself with the sign-in destination');
+if (!fs.existsSync('journal.html')) throw new Error('Public journal information page must remain available separately');
+console.log('PASS root sign-in routing');
