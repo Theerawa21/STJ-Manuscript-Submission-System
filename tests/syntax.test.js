@@ -26,3 +26,8 @@ if (!studentScripts.length) throw new Error('No student dashboard inline script 
 studentScripts.forEach((source, index) => new vm.Script(source, { filename: `student-inline-${index}.js` }));
 for (const marker of ["stjApi('getMyManuscripts'", "stjApi('authorLogout'", "system.html#submission", "login.html", "@media(max-width:600px)"]) if (!studentHtml.includes(marker)) throw new Error(`Student dashboard contract missing ${marker}`);
 console.log('PASS syntax and contract student.html');
+
+const systemHtml = fs.readFileSync('system.html', 'utf8');
+if (!systemHtml.includes("location.replace('student.html')")) throw new Error('Signed-in account route must use student dashboard');
+if (!systemHtml.includes("authorToken&&location.hash==='#account'")) throw new Error('Direct account route must redirect signed-in authors');
+console.log('PASS signed-in account dashboard routing');
