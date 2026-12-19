@@ -30,4 +30,6 @@ console.log('PASS syntax and contract student.html');
 const systemHtml = fs.readFileSync('system.html', 'utf8');
 if (!systemHtml.includes("location.replace('student.html')")) throw new Error('Signed-in account route must use student dashboard');
 if (!systemHtml.includes("authorToken&&location.hash==='#account'")) throw new Error('Direct account route must redirect signed-in authors');
+if (!systemHtml.includes("home.href='student.html'") || !systemHtml.includes("home.textContent='หน้าหลักนักเรียน'")) throw new Error('Signed-in home link must stay inside student dashboard');
+if (!studentHtml.includes('href="student.html">หน้าหลักนักเรียน')) throw new Error('Student dashboard home link must remain internal');
 console.log('PASS signed-in account dashboard routing');
