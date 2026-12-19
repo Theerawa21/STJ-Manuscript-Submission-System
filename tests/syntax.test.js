@@ -36,6 +36,9 @@ console.log('PASS signed-in account dashboard routing');
 for (const heading of ['ข้อมูลบทความ','ข้อมูลผู้เขียน','ที่มาและประเภทของผลงาน','จริยธรรมการวิจัยและการใช้ AI','อัปโหลดเอกสารประกอบ','ตรวจสอบข้อมูลและยืนยัน','ยืนยันการส่งบทความ']) if (!systemHtml.includes(heading)) throw new Error(`Submission heading missing ${heading}`);
 if (!systemHtml.includes("stepTitles[n]")) throw new Error('Submission progress must show the current heading');
 console.log('PASS submission step headings');
+if (!systemHtml.includes("x.hidden=!current") || !systemHtml.includes("aria-hidden',current?'false':'true'")) throw new Error('Submission wizard must expose exactly one current page');
+for (let step = 2; step <= 7; step++) if (!systemHtml.includes(`data-step="${step}" hidden aria-hidden="true"`)) throw new Error(`Submission page ${step} must start hidden`);
+console.log('PASS one-page-at-a-time submission wizard');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
