@@ -133,10 +133,10 @@
     (function(){
       'use strict';
       var form=document.getElementById('loginForm'),button=document.getElementById('submitButton'),status=document.getElementById('loginStatus'),password=document.getElementById('password'),toggle=document.getElementById('togglePassword');
-      function destination(){return new URLSearchParams(location.search).get('next')==='submission'?'system.html#submission':'system.html#account';}
+      function destination(){return new URLSearchParams(location.search).get('next')==='submission'?'system.html#submission':'student.html';}
       function show(text,error){status.textContent=text;status.className='status '+(error?'error':'success');}
       toggle.addEventListener('click',function(){var hidden=password.type==='password';password.type=hidden?'text':'password';toggle.textContent=hidden?'ซ่อน':'แสดง';toggle.setAttribute('aria-label',hidden?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');});
-      form.addEventListener('submit',async function(event){event.preventDefault();if(button.disabled)return;button.disabled=true;button.textContent='กำลังเข้าสู่ระบบ…';show('',false);try{var data=await stjApi('authorLogin',{username:form.username.value.trim(),password:form.password.value});sessionStorage.setItem('stjAuthorToken',data.token);show('เข้าสู่ระบบสำเร็จ กำลังเปิดพื้นที่ของคุณ…',false);location.replace(destination());}catch(error){show(error.message||'เข้าสู่ระบบไม่สำเร็จ',true);password.select();}finally{button.disabled=false;button.textContent='เข้าสู่ระบบ';}});
+      form.addEventListener('submit',async function(event){event.preventDefault();if(button.disabled)return;button.disabled=true;button.textContent='กำลังเข้าสู่ระบบ…';show('',false);try{var data=await stjApi('authorLogin',{username:form.username.value.trim(),password:form.password.value});sessionStorage.setItem('stjAuthorToken',data.token);sessionStorage.setItem('stjAuthorName',data.displayName||'นักเรียน');show('เข้าสู่ระบบสำเร็จ กำลังเปิดพื้นที่ของคุณ…',false);location.replace(destination());}catch(error){show(error.message||'เข้าสู่ระบบไม่สำเร็จ',true);password.select();}finally{button.disabled=false;button.textContent='เข้าสู่ระบบ';}});
       document.addEventListener('DOMContentLoaded',async function(){var token=sessionStorage.getItem('stjAuthorToken');if(!token)return;try{await stjApi('getMyManuscripts',{token:token});location.replace(destination());}catch(error){sessionStorage.removeItem('stjAuthorToken');}});
     })();
   </script>
