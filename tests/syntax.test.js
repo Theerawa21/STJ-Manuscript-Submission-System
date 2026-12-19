@@ -44,10 +44,11 @@ console.log('PASS no-input submission preview mode');
 if (!systemHtml.includes('name="word_file"') || !systemHtml.includes('name="pdf_file"')) throw new Error('Required Word and PDF inputs are missing');
 for (const removed of ['certificate_file','ai_disclosure_file','ethics_file']) if (systemHtml.includes(`name="${removed}"`)) throw new Error(`Extra attachment input must be removed: ${removed}`);
 console.log('PASS Word and PDF only attachments');
-for (const visible of ['ชื่อ–นามสกุล*','data-a="email"','data-a="phone"']) if (!systemHtml.includes(visible)) throw new Error(`Simplified author form missing ${visible}`);
-for (const hidden of ['data-a="name_en" value="-"','data-a="role" value="STUDENT"','data-a="grade_level" value="-"','data-a="advisor_name" value="-"']) if (!systemHtml.includes(hidden)) throw new Error(`Required hidden author default missing ${hidden}`);
-if (systemHtml.includes('ชื่อ–นามสกุลภาษาอังกฤษ*') || systemHtml.includes('ครูที่ปรึกษา*')) throw new Error('Unnecessary student author fields remain visible');
-console.log('PASS simplified student author form');
+for (const visible of ['สถานะ*','รหัสประจำตัวนักเรียน*','ชื่อ–นามสกุลนักเรียน','ชั้น*','คำนำหน้าชื่อ*','ชื่อ*','นามสกุล*']) if (!systemHtml.includes(visible)) throw new Error(`Role-based author form missing ${visible}`);
+for (const behavior of ['authorRoleChange(this)','fillStudentName(this)',"sessionStorage.getItem('stjAuthorUsername')","รหัสนักเรียนต้องตรงกับบัญชีที่เข้าสู่ระบบ"]) if (!systemHtml.includes(behavior)) throw new Error(`Author role behavior missing ${behavior}`);
+if (systemHtml.includes('ชื่อ–นามสกุลภาษาอังกฤษ*') || systemHtml.includes('ครูที่ปรึกษา*')) throw new Error('Unnecessary author fields remain visible');
+if (!loginHtml.includes("sessionStorage.setItem('stjAuthorUsername'")) throw new Error('Login must remember student ID for author lookup');
+console.log('PASS student and teacher author form');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
