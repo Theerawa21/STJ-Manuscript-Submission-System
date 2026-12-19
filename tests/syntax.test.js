@@ -41,6 +41,9 @@ for (let step = 2; step <= 7; step++) if (!systemHtml.includes(`data-step="${ste
 console.log('PASS one-page-at-a-time submission wizard');
 for (const marker of ['togglePreviewMode()','ดูตัวอย่างโดยไม่ต้องกรอก','!previewMode&&!valid()','โหมดดูตัวอย่างไม่สามารถส่งบทความได้']) if (!systemHtml.includes(marker)) throw new Error(`Submission preview mode missing ${marker}`);
 console.log('PASS no-input submission preview mode');
+if (!systemHtml.includes('name="word_file"') || !systemHtml.includes('name="pdf_file"')) throw new Error('Required Word and PDF inputs are missing');
+for (const removed of ['certificate_file','ai_disclosure_file','ethics_file']) if (systemHtml.includes(`name="${removed}"`)) throw new Error(`Extra attachment input must be removed: ${removed}`);
+console.log('PASS Word and PDF only attachments');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
