@@ -33,6 +33,9 @@ if (!systemHtml.includes("authorToken&&location.hash==='#account'")) throw new E
 if (!systemHtml.includes("home.href='student.html'") || !systemHtml.includes("home.textContent='หน้าหลักนักเรียน'")) throw new Error('Signed-in home link must stay inside student dashboard');
 if (!studentHtml.includes('href="student.html">หน้าหลักนักเรียน')) throw new Error('Student dashboard home link must remain internal');
 console.log('PASS signed-in account dashboard routing');
+for (const heading of ['ข้อมูลบทความ','ข้อมูลผู้เขียน','ที่มาและประเภทของผลงาน','จริยธรรมการวิจัยและการใช้ AI','อัปโหลดเอกสารประกอบ','ตรวจสอบข้อมูลและยืนยัน','ยืนยันการส่งบทความ']) if (!systemHtml.includes(heading)) throw new Error(`Submission heading missing ${heading}`);
+if (!systemHtml.includes("stepTitles[n]")) throw new Error('Submission progress must show the current heading');
+console.log('PASS submission step headings');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
