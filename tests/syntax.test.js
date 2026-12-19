@@ -44,6 +44,10 @@ console.log('PASS no-input submission preview mode');
 if (!systemHtml.includes('name="word_file"') || !systemHtml.includes('name="pdf_file"')) throw new Error('Required Word and PDF inputs are missing');
 for (const removed of ['certificate_file','ai_disclosure_file','ethics_file']) if (systemHtml.includes(`name="${removed}"`)) throw new Error(`Extra attachment input must be removed: ${removed}`);
 console.log('PASS Word and PDF only attachments');
+for (const visible of ['ชื่อ–นามสกุล*','data-a="email"','data-a="phone"']) if (!systemHtml.includes(visible)) throw new Error(`Simplified author form missing ${visible}`);
+for (const hidden of ['data-a="name_en" value="-"','data-a="role" value="STUDENT"','data-a="grade_level" value="-"','data-a="advisor_name" value="-"']) if (!systemHtml.includes(hidden)) throw new Error(`Required hidden author default missing ${hidden}`);
+if (systemHtml.includes('ชื่อ–นามสกุลภาษาอังกฤษ*') || systemHtml.includes('ครูที่ปรึกษา*')) throw new Error('Unnecessary student author fields remain visible');
+console.log('PASS simplified student author form');
 
 
 const entryHtml = fs.readFileSync('index.html', 'utf8');
