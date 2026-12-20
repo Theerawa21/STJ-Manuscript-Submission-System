@@ -67,8 +67,8 @@
   const responses=()=>Array.from(document.querySelectorAll('.response-row')).map(r=>Object.fromEntries(Array.from(r.querySelectorAll('input,textarea')).map(x=>[x.name,x.value])));
   const reviewData=f=>({scores:Array.from({length:15},(_,i)=>Number(f.elements['score-'+i].value)),strengths:f.elements.strengths.value,suggestions:f.elements.suggestions.value,comment_to_author:f.elements.comment_to_author.value,confidential_comment:f.elements.confidential_comment.value,recommendation:f.elements.recommendation.value});
   async function reviewerDashboard(){
-    if(!reviewerToken){display(title('ผู้ทรงคุณวุฒิ')+form('reviewer-login',field('email','อีเมลที่ลงทะเบียน','email'),'ขอลิงก์เข้าสู่ระบบ'));return;}
-    const d=await api('getReviewerDashboard',{},'REVIEWER');display(title('Reviewer Dashboard')+btn('reviewer-out','ออกจากระบบ')+d.tasks.map(a=>`<div class="result"><h3>${E(a.title)}</h3><p>${E(a.manuscriptId)} · ${E(a.type)} · รอบ ${a.round}</p><p>เชิญ ${date(a.assignedAt)} · ครบกำหนด ${date(a.dueAt)}</p><p>${E(a.invitationStatus)} · ${E(a.reviewStatus)}</p>${a.invitationStatus==='Pending'?btn('accept-invite','ตอบรับการประเมิน',a.assignmentId)+' '+btn('decline-invite','ปฏิเสธการประเมิน',a.assignmentId):a.invitationStatus==='Accepted'?btn('review-task',a.reviewStatus==='Completed'?'ดูผลที่ส่งแล้ว':'ประเมินบทความ',a.assignmentId):''}</div>`).join(''));
+    if(!reviewerToken){display(title('ผู้ทรงคุณวุฒิ')+form('reviewer-login',field('password','รหัสเข้าผู้ทรงคุณวุฒิ','password'),'เข้าสู่ระบบ'));return;}
+    const d=await api('getReviewerDashboard',{},'REVIEWER');display(title('Reviewer Dashboard')+(d.readOnly?'<p class="journal-success">กำลังดูงานของผู้ทรงคุณวุฒิทั้งหมด (ดูอย่างเดียว)</p>':'')+btn('reviewer-out','ออกจากระบบ')+d.tasks.map(a=>`<div class="result"><h3>${E(a.title)}</h3><p>${E(a.manuscriptId)} · ${E(a.type)} · รอบ ${a.round}</p>${d.readOnly?`<p>ผู้ทรงคุณวุฒิ: ${E(a.reviewerName)}</p>`:''}<p>เชิญ ${date(a.assignedAt)} · ครบกำหนด ${date(a.dueAt)}</p><p>${E(a.invitationStatus)} · ${E(a.reviewStatus)}</p>${d.readOnly?'':a.invitationStatus==='Pending'?btn('accept-invite','ตอบรับการประเมิน',a.assignmentId)+' '+btn('decline-invite','ปฏิเสธการประเมิน',a.assignmentId):a.invitationStatus==='Accepted'?btn('review-task',a.reviewStatus==='Completed'?'ดูผลที่ส่งแล้ว':'ประเมินบทความ',a.assignmentId):''}</div>`).join('')+(d.tasks.length?'':'<p>ยังไม่มีงานประเมิน</p>'));
   }
   document.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-j-action]');if(!b)return;const a=b.dataset.jAction,id=b.dataset.id;b.disabled=true;
@@ -100,7 +100,7 @@
       if(a==='open-manuscript'){await open('manuscript',p.manuscriptId);return;}
       if(a==='overview-search'){const d=await api('getJournalOverview',p);display(overview(d));return;}
       if(a==='reviewer-search'){const r=await api('listReviewers',p);context=r;display(title('ผู้ทรงคุณวุฒิ')+reviewerList(r)+btn('reviewers','ค้นหาใหม่')+btn('new-reviewer','เพิ่มผู้ทรงคุณวุฒิ'));return;}
-      if(a==='reviewer-login'){const r=await stjApi('requestReviewerLogin',{email:p.email});message(r.message);return;}
+      if(a==='reviewer-login'){const r=await stjApi('reviewerSharedLogin',{password:p.password});reviewerToken=r.token;sessionStorage.setItem('stjReviewerToken',r.token);await reviewerDashboard();return;}
       const confirmation=a==='review'?'เมื่อส่งผลประเมินแล้วจะไม่สามารถแก้ไขได้โดยตรง หากต้องการแก้ไขกรุณาติดต่อกองบรรณาธิการ ยืนยันส่งผลประเมิน?':'ยืนยันบันทึกและดำเนินการรายการนี้?';if(!confirm(confirmation))return;
       if(a==='reviewer-save'){await api('saveReviewer',{data:p,operationId:op});await open('reviewers');}
       else if(a==='assignment'){await api('assignReviewers',{manuscriptId:p.manuscriptId,reviewerIds:new FormData(f).getAll('reviewerId'),dueAt:p.dueAt,blindFile:p.blindFile,blindChecked:!!p.blindChecked,operationId:op});await open('manuscript',p.manuscriptId);}
@@ -132,3 +132,4 @@
   });
   window.Journal={open};
 })();
+
