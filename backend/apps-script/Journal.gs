@@ -42,7 +42,7 @@ function jAudit_(actor,action,id,oldValue,newValue,operation){jAppend_('AUDIT_LO
 function jActor_(q,role){
   if(role==='EDITOR'){requireEditor_(q.token);var uid=CacheService.getScriptCache().get('author:'+digest_(String(q.token)));return {id:uid||'EDITOR_SHARED',role:'EDITOR'};}
   if(role==='AUTHOR')return {id:requireAuthor_(q.token),role:'AUTHOR'};
-  if(role==='REVIEWER'){var id=q.token&&CacheService.getScriptCache().get('reviewer:'+digest_(q.token));var r=id&&rows_('REVIEWERS').find(function(x){return x.reviewer_id===id&&String(x.active)==='true';});if(!r)throw userError_('กรุณาเข้าสู่ระบบผู้ประเมินอีกครั้ง');return {id:id,role:'REVIEWER'};}
+  if(role==='REVIEWER'){var cache=CacheService.getScriptCache(),shared=q.token&&cache.get('reviewer-all:'+digest_(q.token));if(shared)return {id:'REVIEWER_ALL',role:'REVIEWER_ALL'};var id=q.token&&cache.get('reviewer:'+digest_(q.token));var r=id&&rows_('REVIEWERS').find(function(x){return x.reviewer_id===id&&String(x.active)==='true';});if(!r)throw userError_('กรุณาเข้าสู่ระบบผู้ประเมินอีกครั้ง');return {id:id,role:'REVIEWER'};}
   if(role==='PROOFREADER'){try{return jActor_(q,'EDITOR');}catch(e){var uid=requireAuthor_(q.token);if(!jRows_('USER_ROLES').some(function(x){return x.user_id===uid&&String(x.active)==='true'&&['PROOFREADER','EDITOR','ADMIN','MANAGING_EDITOR'].indexOf(x.role)>=0;}))throw userError_('ไม่มีสิทธิ์งานตรวจภาษา');return {id:uid,role:'PROOFREADER'};}}
   throw userError_('ไม่มีสิทธิ์ดำเนินการ');
 }
@@ -114,3 +114,4 @@ function jValidateUpload_(file,type){
   if(ext==='pdf'&&head!=='%PDF-'||ext==='docx'&&head.slice(0,2)!=='PK'||ext==='png'&&(bytes[0]+256)%256!==137||['jpg','jpeg'].indexOf(ext)>=0&&(bytes[0]+256)%256!==255)throw userError_('เนื้อหาไฟล์ไม่ตรงกับชนิดไฟล์');
 
 return true;}
+
