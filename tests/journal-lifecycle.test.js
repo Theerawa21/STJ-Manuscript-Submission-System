@@ -45,6 +45,16 @@ reject(call('assignReviewers',{...assignment,reviewerIds:[r1,r3],operationId:op(
 const ao=op(),assigned=ok(call('assignReviewers',{...assignment,operationId:ao}));
 assert.equal(ok(call('assignReviewers',{...assignment,operationId:ao})).assignments[0],assigned.assignments[0]);
 assert.equal(c.jRows_('REVIEW_ASSIGNMENTS').filter(a=>a.manuscript_id===id).length,2);
+const sharedPassword='reviewer-shared-test-code';
+if(typeof c.setReviewerSharedPassword_==='function')c.setReviewerSharedPassword_(sharedPassword);
+const sharedLogin=typeof c.reviewerSharedLogin==='function'?call('reviewerSharedLogin',{password:sharedPassword}):{ok:false,error:'reviewerSharedLogin missing'};
+assert.equal(sharedLogin.ok,true,JSON.stringify(sharedLogin));
+reject(call('reviewerSharedLogin',{password:'wrong-code'}));
+const sharedToken=ok(sharedLogin).token,sharedDashboard=ok(call('getReviewerDashboard',{token:sharedToken}));
+assert.equal(sharedDashboard.readOnly,true);
+assert.equal(sharedDashboard.tasks.length,2);
+assert.deepEqual(new Set(sharedDashboard.tasks.map(a=>a.reviewerName)),new Set(['Reviewer SECRET ONE','Reviewer SECRET TWO']));
+reject(call('respondToInvitation',{token:sharedToken,assignmentId:assigned.assignments[0],response:'Accepted',operationId:op()}));
 const raw1=c.jToken_(r1,assigned.assignments[0],'INVITATION'),raw2=c.jToken_(r2,assigned.assignments[1],'INVITATION');
 const t1=ok(call('exchangeReviewerToken',{invitationToken:raw1})).token,t2=ok(call('exchangeReviewerToken',{invitationToken:raw2})).token;
 reject(call('exchangeReviewerToken',{invitationToken:raw1}));assert.ok(!JSON.stringify(c.jRows_('ACCESS_TOKENS')).includes(raw1));
@@ -112,6 +122,7 @@ reject(call('grantStaffRole',{...authorB,userId:staffUid,role:'ADMIN',operationI
 reject(call('submitEditorialDecision',{...edit,manuscriptId:id2,decision:'ACCEPT',message:'Should not accept early',operationId:op()}));
 console.log('PASS full journal lifecycle: backup/restriction, legacy schema, two blind reviews, confidentiality, revision versions, acceptance, named proofreader, proof, issue, publication, private downloads, audit and email dedupe');
 module.exports={c,editor,owner,id,t1,task,pub};
+
 
 
 
