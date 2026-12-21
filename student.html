@@ -29,7 +29,7 @@
     .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;counter-reset:step}.step{position:relative;background:#f7f8f7;border-radius:8px;padding:14px 11px 14px 43px;min-height:72px}.step:before{counter-increment:step;content:counter(step);position:absolute;left:11px;top:13px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--gold);color:#fff;font-weight:800}.step b{display:block;font-size:14px}.step span{font-size:12px;color:var(--muted)}
     .resources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.resource{min-height:80px;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line);border-radius:8px;padding:14px}.resource:hover{border-color:var(--gold);background:#fffaf0}.resource b{color:var(--blue)}.resource span{color:var(--muted);font-size:13px}
     .message{min-height:24px;color:var(--red);margin-bottom:10px}
-    @media(max-width:950px){.shell{grid-template-columns:1fr;padding-top:24px}aside{position:static;padding:13px}.student{display:none}nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav a{justify-content:center;text-align:center;padding:8px 5px;font-size:14px}nav b{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.step:last-child{grid-column:1/-1}.resources{grid-template-columns:1fr 1fr}.resource:last-child{grid-column:1/-1}}
+    @media(max-width:950px){.shell{grid-template-columns:1fr;padding-top:24px}aside{position:static;padding:13px}.student{display:none}nav{grid-template-columns:repeat(5,minmax(0,1fr))}nav a{justify-content:center;text-align:center;padding:8px 5px;font-size:14px}nav b{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.step:last-child{grid-column:1/-1}.resources{grid-template-columns:1fr 1fr}.resource:last-child{grid-column:1/-1}}
     @media(max-width:600px){header{min-height:68px;padding-inline:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}.brand img{width:45px;height:45px;flex-basis:45px}.brand small{display:none}.brand strong{font-size:16px}.head-actions a{display:none}.head-actions button{font-size:13px;padding-inline:10px}.connection{font-size:12px}.shell{padding:16px 14px 42px;gap:17px}aside{overflow-x:auto;padding:8px}nav{display:flex;width:max-content}nav a{min-width:105px;min-height:44px}.welcome{display:block}.welcome h1{font-size:31px}.welcome .primary{width:100%;margin-top:16px}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:25px}.panel{padding:17px 14px}.panel-head{display:block}.filters{margin-top:12px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.filters button{white-space:nowrap}.article-top{display:block}.tag{margin-top:10px}.steps,.resources{grid-template-columns:1fr}.step:last-child,.resource:last-child{grid-column:auto}.resource{min-height:68px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   </style>
@@ -46,8 +46,9 @@
     <nav aria-label="เมนูนักเรียน">
       <a class="active" href="#overview"><b>01</b>ภาพรวม</a>
       <a href="draft-demo.html"><b>02</b>ส่งบทความฉบับโครงร่าง ข้อที่ 1–7</a>
-      <a href="#articles"><b>03</b>บทความของฉัน</a>
-      <a href="#resources"><b>04</b>เอกสารช่วยเหลือ</a>
+      <a href="system.html#submission"><b>03</b>ส่งบทความฉบับสมบูรณ์</a>
+      <a href="#articles"><b>04</b>บทความของฉัน</a>
+      <a href="#resources"><b>05</b>เอกสารช่วยเหลือ</a>
     </nav>
   </aside>
   <main>
