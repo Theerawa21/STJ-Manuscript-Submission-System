@@ -57,7 +57,7 @@ assert.equal(ok(call('getMyManuscripts',{token:owner.token})).length,0);
 const other=ok(call('registerAuthor',{...credentials,username:'qa_other'}));
 const form=()=>({author_token:owner.token,title_th:'QA manuscript',title_en:'QA manuscript',article_type:'RESEARCH',department:'QA',keywords_th:'QA',keywords_en:'QA',work_origin:'QA',
   authors_json:JSON.stringify([{name_th:'QA Author',name_en:'QA Author',role:'STAFF',email:'qa@example.com',phone:'0800000000'}]),
-  certify_correct:'true',certify_exclusive:'true',consent_review:'true',accept_ethics:'true',word_file:blob('qa.docx'),pdf_file:blob('qa.pdf')});
+  certify_correct:'true',certify_exclusive:'true',consent_review:'true',accept_ethics:'true',ai_ethics_participation:'true',ai_ethics_accuracy:'true',ai_ethics_privacy:'true',ai_ethics_intellectual_property:'true',ai_ethics_fairness:'true',ai_ethics_consent:'true',word_file:blob('qa.docx'),pdf_file:blob('qa.pdf')});
 reject(call('submitManuscript',{...form(),author_token:'invalid'}));
 reject(call('submitManuscript',{...form(),authors_json:'bad JSON'}));
 reject(call('submitManuscript',{...form(),certify_correct:''}));
