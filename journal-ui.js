@@ -10,6 +10,7 @@
   const form=(action,body,label='บันทึก')=>`<form class="panel" data-j-form="${action}">${body}<button type="submit">${label}</button></form>`;
   const rec=[['ACCEPT','Accept — ตอบรับ'],['MINOR','Minor Revision — แก้ไขเล็กน้อย'],['MAJOR','Major Revision — แก้ไขสาระสำคัญ'],['REJECT','Reject — ไม่รับพิจารณา']];
   let root,mode='',context=null,reviewerToken=sessionStorage.getItem('stjReviewerToken')||'';
+  let reviewerTaskContext=null;
   const author=()=>sessionStorage.getItem('stjAuthorToken')||'';
   const editor=()=>sessionStorage.getItem('stjToken')||author();
   const api=(method,payload={},role='EDITOR')=>stjApi(method,{...payload,token:role==='REVIEWER'?reviewerToken:role==='AUTHOR'?author():editor()});
@@ -66,9 +67,71 @@
   function responseRow(r={}){return `<div class="response-row">${text('comment','ข้อเสนอแนะ',r.comment||'',true)}${text('response','การแก้ไขของผู้เขียน',r.response||'',true)}${field('location','ตำแหน่งที่แก้ไข','text',r.location||'',false)}${field('page','หน้า','text',r.page||'',false)}${field('note','หมายเหตุ','text',r.note||'',false)}${btn('remove-response','ลบแถวนี้')}</div>`;}
   const responses=()=>Array.from(document.querySelectorAll('.response-row')).map(r=>Object.fromEntries(Array.from(r.querySelectorAll('input,textarea')).map(x=>[x.name,x.value])));
   const reviewData=f=>({scores:Array.from({length:15},(_,i)=>Number(f.elements['score-'+i].value)),strengths:f.elements.strengths.value,suggestions:f.elements.suggestions.value,comment_to_author:f.elements.comment_to_author.value,confidential_comment:f.elements.confidential_comment.value,recommendation:f.elements.recommendation.value});
+
+  function reviewerTaskState(a){
+    if(String(a.reviewStatus)==='Completed')return 'COMPLETED';
+    if(String(a.invitationStatus)==='Declined')return 'DECLINED';
+    if(String(a.invitationStatus)==='Accepted')return 'IN_PROGRESS';
+    return 'PENDING';
+  }
+  function reviewerTaskStatusLabel(a){
+    const state=reviewerTaskState(a);
+    return {PENDING:'รอตอบรับ',IN_PROGRESS:'กำลังประเมิน',COMPLETED:'ประเมินแล้ว',DECLINED:'ปฏิเสธงาน'}[state]||state;
+  }
+  function reviewerTaskCard(a,readOnly){
+    const state=reviewerTaskState(a);
+    const action=readOnly?'':a.invitationStatus==='Pending'
+      ?btn('accept-invite','ตอบรับการประเมิน',a.assignmentId)+' '+btn('decline-invite','ปฏิเสธการประเมิน',a.assignmentId)
+      :a.invitationStatus==='Accepted'
+        ?btn('review-task',a.reviewStatus==='Completed'?'ดูผลที่ส่งแล้ว':'เปิดแบบประเมิน',a.assignmentId)
+        :'';
+    return `<article class="review-task-card" data-review-state="${E(state)}">
+      <div class="review-task-card__top"><span class="review-status review-status--${E(state.toLowerCase())}">${E(reviewerTaskStatusLabel(a))}</span><span class="review-round">รอบที่ ${E(a.round)}</span></div>
+      <h2>${E(a.title||'ไม่ระบุชื่อบทความ')}</h2>
+      <p class="review-task-id">${E(a.manuscriptId)} · ${E(a.type||'บทความ')}</p>
+      ${readOnly?`<p class="reviewer-owner"><b>ผู้ทรงคุณวุฒิ</b><span>${E(a.reviewerName||'ไม่ระบุ')}</span></p>`:''}
+      <dl class="review-task-dates"><div><dt>วันที่เชิญ</dt><dd>${date(a.assignedAt)}</dd></div><div><dt>กำหนดส่ง</dt><dd>${date(a.dueAt)}</dd></div></dl>
+      ${action?`<div class="review-task-actions">${action}</div>`:''}
+    </article>`;
+  }
+  function renderReviewerTasks(){
+    const box=document.getElementById('reviewerTaskList');if(!box||!reviewerTaskContext)return;
+    const q=(document.getElementById('reviewerTaskSearch')?.value||'').trim().toLowerCase();
+    const state=document.getElementById('reviewerTaskStatus')?.value||'';
+    const tasks=reviewerTaskContext.tasks.filter(a=>{
+      const hay=[a.title,a.manuscriptId,a.type,a.reviewerName].join(' ').toLowerCase();
+      return (!q||hay.includes(q))&&(!state||reviewerTaskState(a)===state);
+    });
+    box.innerHTML=tasks.map(a=>reviewerTaskCard(a,reviewerTaskContext.readOnly)).join('')||`<div class="review-empty"><b>ไม่พบรายการประเมิน</b><p>ลองเปลี่ยนคำค้นหาหรือตัวกรองสถานะ</p></div>`;
+    const count=document.getElementById('reviewerTaskCount');if(count)count.textContent='พบ '+tasks.length+' รายการ';
+  }
   async function reviewerDashboard(){
     if(!reviewerToken){display(title('ผู้ทรงคุณวุฒิ')+form('reviewer-login',field('password','รหัสเข้าผู้ทรงคุณวุฒิ','password'),'เข้าสู่ระบบ'));return;}
-    const d=await api('getReviewerDashboard',{},'REVIEWER');display(title('Reviewer Dashboard')+(d.readOnly?'<p class="journal-success">กำลังดูงานของผู้ทรงคุณวุฒิทั้งหมด (ดูอย่างเดียว)</p>':'')+btn('reviewer-out','ออกจากระบบ')+d.tasks.map(a=>`<div class="result"><h3>${E(a.title)}</h3><p>${E(a.manuscriptId)} · ${E(a.type)} · รอบ ${a.round}</p>${d.readOnly?`<p>ผู้ทรงคุณวุฒิ: ${E(a.reviewerName)}</p>`:''}<p>เชิญ ${date(a.assignedAt)} · ครบกำหนด ${date(a.dueAt)}</p><p>${E(a.invitationStatus)} · ${E(a.reviewStatus)}</p>${d.readOnly?'':a.invitationStatus==='Pending'?btn('accept-invite','ตอบรับการประเมิน',a.assignmentId)+' '+btn('decline-invite','ปฏิเสธการประเมิน',a.assignmentId):a.invitationStatus==='Accepted'?btn('review-task',a.reviewStatus==='Completed'?'ดูผลที่ส่งแล้ว':'ประเมินบทความ',a.assignmentId):''}</div>`).join('')+(d.tasks.length?'':'<p>ยังไม่มีงานประเมิน</p>'));
+    const d=await api('getReviewerDashboard',{},'REVIEWER');
+    const tasks=Array.isArray(d.tasks)?d.tasks:[];
+    reviewerTaskContext={tasks,readOnly:!!d.readOnly};
+    const counts={ALL:tasks.length,PENDING:0,IN_PROGRESS:0,COMPLETED:0};
+    tasks.forEach(a=>{const s=reviewerTaskState(a);if(counts[s]!==undefined)counts[s]++;});
+    display(title('รายการประเมิน')+`
+      <section class="review-dashboard" aria-label="รายการประเมิน">
+        <div class="review-dashboard__intro">
+          <div><p class="review-kicker">Reviewer workspace</p><p>ติดตามงานประเมิน กำหนดส่ง และสถานะล่าสุดในหน้าเดียว</p>${d.readOnly?'<p class="review-readonly">กำลังดูงานของผู้ทรงคุณวุฒิทั้งหมด · ดูอย่างเดียว</p>':''}</div>
+          ${btn('reviewer-out','ออกจากระบบ')}
+        </div>
+        <div class="review-summary" aria-label="สรุปจำนวนงาน">
+          <div><b>${counts.ALL}</b><span>งานทั้งหมด</span></div>
+          <div><b>${counts.PENDING}</b><span>รอตอบรับ</span></div>
+          <div><b>${counts.IN_PROGRESS}</b><span>กำลังประเมิน</span></div>
+          <div><b>${counts.COMPLETED}</b><span>ประเมินแล้ว</span></div>
+        </div>
+        <div class="review-toolbar">
+          <label><span>ค้นหารายการ</span><input id="reviewerTaskSearch" type="search" placeholder="ชื่อบทความ รหัสบทความ หรือชื่อผู้ทรงคุณวุฒิ"></label>
+          <label><span>สถานะ</span><select id="reviewerTaskStatus"><option value="">ทุกสถานะ</option><option value="PENDING">รอตอบรับ</option><option value="IN_PROGRESS">กำลังประเมิน</option><option value="COMPLETED">ประเมินแล้ว</option><option value="DECLINED">ปฏิเสธงาน</option></select></label>
+        </div>
+        <div class="review-list-heading"><h2>งานประเมิน</h2><span id="reviewerTaskCount"></span></div>
+        <div id="reviewerTaskList" class="review-task-list" aria-live="polite"></div>
+      </section>`);
+    renderReviewerTasks();
   }
   document.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-j-action]');if(!b)return;const a=b.dataset.jAction,id=b.dataset.id;b.disabled=true;
@@ -118,6 +181,7 @@
     }catch(e){message(e.message,true);}finally{b.disabled=false;}
   });
   document.addEventListener('input',ev=>{
+    if(ev.target.id==='reviewerTaskSearch'||ev.target.id==='reviewerTaskStatus'){renderReviewerTasks();return;}
     if(ev.target.id==='reviewerFilter'){const q=ev.target.value.toLowerCase();document.querySelectorAll('.reviewer-choice').forEach(n=>{if(n.querySelector('[name=reviewerId]'))n.hidden=!n.textContent.toLowerCase().includes(q);});}
     if(ev.target.name==='reviewerId'){const count=document.querySelectorAll('[name=reviewerId]:checked').length;document.getElementById('reviewerCount').textContent=count<2?'เลือก '+count+' คน — ต้องเลือกอย่างน้อย 2 คน':'เลือก '+count+' คน';}
   });
