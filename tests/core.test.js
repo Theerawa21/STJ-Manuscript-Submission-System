@@ -43,7 +43,8 @@ test('accepts a complete basic submission', () => {
     title_th:'หัวข้อ', title_en:'Title', article_type:'RESEARCH', department:'Science',
     keywords_th:'คำสำคัญ', keywords_en:'keyword', work_origin:'งานวิจัย',
     under_consideration_elsewhere:'false', authors:[{name_th:'ก',name_en:'A',role:'TEACHER',email:'a@example.com',phone:'1'}],
-    certify_correct:true, certify_exclusive:true, consent_review:true, accept_ethics:true
+    certify_correct:true, certify_exclusive:true, consent_review:true, accept_ethics:true,
+    ai_ethics_participation:true, ai_ethics_accuracy:true, ai_ethics_privacy:true, ai_ethics_intellectual_property:true, ai_ethics_fairness:true, ai_ethics_consent:true
   });
   assert.equal(authors.length, 1);
 });
