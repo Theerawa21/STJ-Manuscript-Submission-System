@@ -106,7 +106,7 @@
     const count=document.getElementById('reviewerTaskCount');if(count)count.textContent='พบ '+tasks.length+' รายการ';
   }
   async function reviewerDashboard(){
-    if(!reviewerToken){display(title('ผู้ทรงคุณวุฒิ')+form('reviewer-login',field('password','รหัสเข้าผู้ทรงคุณวุฒิ','password'),'เข้าสู่ระบบ'));return;}
+    if(!reviewerToken){display(title('เข้าสู่ระบบผู้ทรงคุณวุฒิ')+'<div class="result"><p>เข้าสู่ระบบด้วยรหัสสำหรับผู้ทรงคุณวุฒิ หรือเปิดลิงก์คำเชิญที่ได้รับจากกองบรรณาธิการ</p><p>ผลการประเมินเป็นความลับและจะแสดงเฉพาะบทความที่ได้รับมอบหมาย</p></div>'+form('reviewer-login',field('password','รหัสเข้าผู้ทรงคุณวุฒิ','password'),'เข้าสู่ระบบ'));return;}
     const d=await api('getReviewerDashboard',{},'REVIEWER');
     const tasks=Array.isArray(d.tasks)?d.tasks:[];
     reviewerTaskContext={tasks,readOnly:!!d.readOnly};
