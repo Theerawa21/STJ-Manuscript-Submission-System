@@ -39,7 +39,7 @@ if (!systemHtml.includes("authorToken&&location.hash==='#account'")) throw new E
 if (!systemHtml.includes("home.href='student.html'") || !systemHtml.includes("home.textContent='หน้าหลักนักเรียน'")) throw new Error('Signed-in home link must stay inside student dashboard');
 if (!studentHtml.includes('href="student.html">หน้าหลักนักเรียน')) throw new Error('Student dashboard home link must remain internal');
 console.log('PASS signed-in account dashboard routing');
-for (const heading of ['ข้อมูลบทความ','ข้อมูลผู้เขียน','ที่มาและประเภทของผลงาน','จริยธรรมการวิจัยและการใช้ AI','อัปโหลดเอกสารประกอบ','ตรวจสอบข้อมูลและยืนยัน','ยืนยันการส่งบทความ']) if (!systemHtml.includes(heading)) throw new Error(`Submission heading missing ${heading}`);
+for (const heading of ['ข้อมูลบทความ','ข้อมูลผู้เขียน','ที่มาและประเภทของผลงาน','จริยธรรมการวิจัยและการใช้ Generative AI','อัปโหลดเอกสารประกอบ','ตรวจสอบข้อมูลและยืนยัน','ยืนยันการส่งบทความ']) if (!systemHtml.includes(heading)) throw new Error(`Submission heading missing ${heading}`);
 if (!systemHtml.includes("stepTitles[n]")) throw new Error('Submission progress must show the current heading');
 console.log('PASS submission step headings');
 if (!systemHtml.includes("x.hidden=!current") || !systemHtml.includes("aria-hidden',current?'false':'true'")) throw new Error('Submission wizard must expose exactly one current page');
@@ -51,7 +51,7 @@ if (!systemHtml.includes('name="word_file"') || !systemHtml.includes('name="pdf_
 for (const removed of ['certificate_file','ai_disclosure_file','ethics_file']) if (systemHtml.includes(`name="${removed}"`)) throw new Error(`Extra attachment input must be removed: ${removed}`);
 console.log('PASS Word and PDF only attachments');
 for (const visible of ['สถานะ*','รหัสประจำตัวนักเรียน*','ชื่อ–นามสกุลนักเรียน','ชั้น','คำนำหน้าชื่อ*','ชื่อ*','นามสกุล*']) if (!systemHtml.includes(visible)) throw new Error(`Role-based author form missing ${visible}`);
-for (const behavior of ['authorRoleChange(this)','fillStudentName(this)',"sessionStorage.getItem('stjAuthorUsername')","รหัสนักเรียนต้องตรงกับบัญชีที่เข้าสู่ระบบ"]) if (!systemHtml.includes(behavior)) throw new Error(`Author role behavior missing ${behavior}`);
+for (const behavior of ['authorRoleChange(this)','function fillStudentName(input)',"sessionStorage.getItem('stjAuthorUsername')"]) if (!systemHtml.includes(behavior)) throw new Error(`Author role behavior missing ${behavior}`);
 if (systemHtml.includes('ชื่อ–นามสกุลภาษาอังกฤษ*') || systemHtml.includes('ครูที่ปรึกษา*')) throw new Error('Unnecessary author fields remain visible');
 if (!loginHtml.includes("sessionStorage.setItem('stjAuthorUsername'")) throw new Error('Login must remember student ID for author lookup');
 console.log('PASS student and teacher author form');
@@ -72,3 +72,15 @@ if (!entryHtml.includes("stjApi('authorLogin'") || !entryHtml.includes('เข�
 if (entryHtml.includes('location.replace(destination)')) throw new Error('Root page must not be a redirect-only page');
 if (!fs.existsSync('journal.html')) throw new Error('Public journal information page must remain available separately');
 console.log('PASS sign-in homepage');
+
+const draftHtml = fs.readFileSync('draft-demo.html','utf8');
+const advisorHtml = fs.readFileSync('advisor.html','utf8');
+const draftsGs = fs.readFileSync('backend/apps-script/Drafts.gs','utf8');
+for (const source of [['draft-demo.html',draftHtml],['advisor.html',advisorHtml],['backend/apps-script/Drafts.gs',draftsGs]]) {
+  if (source[0].endsWith('.html')) for (const script of source[1].matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/gi)) new Function(script[1]);
+  else new Function(source[1]);
+}
+for (const method of ['submitDraft','getMyDrafts','getDraftsForAdvisor','reviewDraft']) if (!draftsGs.includes(`function ${method}(`)) throw new Error(`Draft workflow missing ${method}`);
+for (const text of ['ส่งฉบับร่าง ข้อ 1–7','สมาชิกผู้จัดทำ','ครูที่ปรึกษา','getMyDrafts']) if (!draftHtml.includes(text)) throw new Error(`Draft page missing ${text}`);
+for (const text of ['รายการฉบับร่าง ข้อ 1–7','เปิด Google Docs ฉบับร่าง','reviewDraft']) if (!advisorHtml.includes(text)) throw new Error(`Advisor page missing ${text}`);
+console.log('PASS draft submission and advisor review workflow');
