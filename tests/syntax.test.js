@@ -62,6 +62,8 @@ console.log('PASS authenticated student directory lookup');
 if (!systemHtml.includes("grade.value=found.gradeLevel||''") || systemHtml.includes('อีเมล*<input data-field="email"') || systemHtml.includes('โทรศัพท์*<input data-field="phone"')) throw new Error('Student name and class auto-fill with reduced contact fields is incomplete');
 if (!accountsGs.includes('gradeLevel:match?match[1]')) throw new Error('Student lookup must return the stored class');
 console.log('PASS student class auto-fill without email and phone');
+if (!accountsGs.includes("isStudent?password==='123456'") || !loginHtml.includes('รหัสผ่านที่ใช้ทุกครั้ง: <b>123456</b>')) throw new Error('Student shared password policy is incomplete');
+console.log('PASS fixed student password policy');
 for (const field of ['ai_ethics_participation','ai_ethics_accuracy','ai_ethics_privacy','ai_ethics_intellectual_property','ai_ethics_fairness','ai_ethics_consent']) if (!systemHtml.includes(`name="${field}" required`)) throw new Error(`Required Generative AI ethics field missing ${field}`);
 if (!fs.readFileSync('backend/apps-script/Core.gs','utf8').includes("'ai_ethics_consent'")) throw new Error('Backend Generative AI ethics enforcement is missing');
 console.log('PASS required Generative AI ethics confirmations');
